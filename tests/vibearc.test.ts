@@ -7,6 +7,7 @@ import {
   queueReducer,
 } from '../src/state/queueReducer.ts';
 import type { ArcPlan } from '../src/types/music.ts';
+import { getArtistProfileBySlug, getArtistSlug } from '../src/utils/artists.ts';
 import { buildTokensFromRgbClusters, rgbToOklch } from '../src/utils/artwork.ts';
 import { formatTime, parseLrc } from '../src/utils/lrcParser.ts';
 import { DEFAULT_PREFS, loadPrefs, sanitizeModelName } from '../src/utils/persistence.ts';
@@ -453,5 +454,63 @@ describe('router — hash URL parsing, Home default, and round-trip safety', () 
       getRouteDocumentTitle(parseRouteHash('#/').route, 'Glass Rain Over Kyoto'),
       'VibeArc — Ambient Audio & AI Arc Studio',
     );
+  });
+
+  it('round-trips artist profile routes and builds honest in-app artist profiles', () => {
+    const slug = getArtistSlug('Arjun & Tape');
+    assert.equal(slug, 'arjun-tape');
+    const parsed = parseRouteHash(`#/artist/${slug}`).route;
+    assert.equal(parsed.artistSlug, 'arjun-tape');
+    assert.equal(parsed.playerUiState, 'PLAYER_BAR_ONLY');
+    assert.equal(formatRouteHash(parsed), '#/artist/arjun-tape');
+
+    const profile = getArtistProfileBySlug(slug, CATALOG);
+    assert.ok(profile);
+    assert.equal(profile.name, 'Arjun & Tape');
+    assert.equal(profile.isLocal, false);
+    assert.ok(profile.bio.includes('Web Audio synthesis'));
+    assert.equal(getArtistProfileBySlug('nonexistent-artist', CATALOG), null);
+  });
+
+  it('ignores NaN/fractional indices in queueReducer without corrupting selectedItemIndex', () => {
+    const s = createInitialQueueState(CATALOG);
+    assert.equal(queueReducer(s, { type: 'SET_INDEX', index: Number.NaN, catalogMap: CATALOG_BY_ID }).selectedItemIndex, 0);
+    assert.equal(queueReducer(s, { type: 'MOVE_ITEM', fromIndex: 0.5, toIndex: 2, catalogMap: CATALOG_BY_ID }), s);
+    assert.equal(queueReducer(s, { type: 'REMOVE_ITEM', index: Number.NaN, catalogMap: CATALOG_BY_ID }), s);
+    const shifted = queueReducer(s, { type: 'SHIFT_AUTOPLAY_ITEMS', count: Number.NaN, catalogMap: CATALOG_BY_ID });
+    assert.equal(shifted.items.length, s.items.length + 1);
+  });
+
+  it('honors short 2-3 track requests and strips uppercase ```JSON fences', async () => {
+    assert.equal(parsePromptLocal('3 tracks chill focus').slotCount, 3);
+    const origFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = async () =>
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    { text: '```JSON\n{"summary":"Crisp test arc","reasons":{}}\n```' },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      const { plan } = await buildVibeArcWithOptionalAI(
+        'chill focus',
+        CATALOG,
+        CATALOG[0].id,
+        { enabled: true, apiKey: 'dummy-test-key', model: 'gemini-2.5-flash' },
+        4,
+      );
+      assert.equal(plan.engine, 'gemini');
+      assert.equal(plan.summary, 'Crisp test arc');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 });
