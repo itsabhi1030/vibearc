@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { ExtractedPalette, PlayerUiState, Track } from '../types/music';
+import { getArtistSlug } from '../utils/artists';
 import { audioEngine } from '../utils/audioEngine';
 
 interface PlayerStageProps {
@@ -25,6 +26,7 @@ interface PlayerStageProps {
   onToggleLike: () => void;
   onToggleFullscreen: () => void;
   onOpenLyrics: () => void;
+  onSelectArtist: (artistName: string) => void;
   onTriggerLrcAttach: () => void;
 }
 
@@ -47,6 +49,7 @@ export function PlayerStage({
   onToggleLike,
   onToggleFullscreen,
   onOpenLyrics,
+  onSelectArtist,
   onTriggerLrcAttach,
 }: PlayerStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -242,7 +245,17 @@ export function PlayerStage({
             {track.title}
           </h1>
           <p className="mt-0.5 text-[11px] text-zinc-300 xl:text-sm">
-            {track.artist} <span className="text-zinc-500">·</span> {track.album}{' '}
+            <a
+              href={`#/artist/${getArtistSlug(track.artist)}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectArtist(track.artist);
+              }}
+              className="underline-offset-2 transition hover:text-white hover:underline"
+            >
+              {track.artist}
+            </a>{' '}
+            <span className="text-zinc-500">·</span> {track.album}{' '}
             <span className="text-zinc-500">·</span> {track.year}
           </p>
         </div>
