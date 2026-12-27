@@ -55,6 +55,7 @@ VibeArc was designed directly from passive UI/architecture inspection of desktop
      - `#/explore` (optional `?chip=synth`) — Mood & energy catalog filter
      - `#/library` — Liked tracks & imported local audio
      - `#/search` (optional `?q=...`) — Live catalog search
+     - `#/artist/<slug>` — Original synth artist profile & track list (in-app, no fake external links)
      - `#/now-playing`, `#/now-playing/lyrics`, `#/now-playing/arc`, `#/now-playing/details` — Expanded stage & side panel tabs
      - `#/now-playing/fullscreen` — Distraction-free fullscreen stage
      - `?panel=rea-lab` / `?panel=settings` — Linkable overlay drawer and settings modal
@@ -121,6 +122,7 @@ vibearc/
     ├── state/
     │   └── queueReducer.ts         # Three-zone queue reducer with deduped inserts, pinned shuffle, and 80-entry action log
     ├── utils/
+    │   ├── artists.ts              # Builds URL slugs and in-app artist profiles from catalog track metadata
     │   ├── artwork.ts              # Generates procedural album covers and extracts contrast-safe OKLCH color palettes
     │   ├── audioEngine.ts          # Plays both synthesized catalog tracks and dropped-in local audio files via Web Audio
     │   ├── lrcParser.ts            # Parses imported .lrc lyric files safely and formats playback timestamps
@@ -129,8 +131,9 @@ vibearc/
     │   └── vibeArc.ts              # Turns mood prompts into energy curves locally, with optional Gemini API enhancement
     └── components/
         ├── AmbientBackdrop.tsx     # Blurred cover wash and animated OKLCH color glow behind the interface
-        ├── ArcComposerBar.tsx      # Prompt bar for building listening arcs, preset pills with scroll arrows, and sparkline
+        ├── ArcComposerBar.tsx      # Open arc prompt bar with one-click presets, clear button, and sparkline
         ├── ArcSparkline.tsx        # Compact SVG chart comparing target and actual track energies along an arc
+        ├── ArtistProfileView.tsx   # In-app profile view for each original Web Audio synth artist and their tracks
         ├── BrowseViews.tsx         # Home, Explore, Library, and Search pages with play, queue, and like controls
         ├── PlayerBar.tsx           # Persistent bottom playback bar with scrubbing, transport, speed, volume, and repeat
         ├── PlayerStage.tsx         # Expanded Now Playing view with cover art, live FFT spectrum bars, and quick actions
