@@ -6,8 +6,17 @@ import type {
   Track,
 } from '../types/music';
 
+const MAX_CACHE_ENTRIES = 80;
 const artworkCache = new Map<string, string>();
 const paletteCache = new Map<string, ExtractedPalette>();
+
+function setBoundedCache<V>(cache: Map<string, V>, key: string, value: V): void {
+  if (cache.size >= MAX_CACHE_ENTRIES && !cache.has(key)) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, value);
+}
 
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0 || 1;
@@ -410,7 +419,7 @@ export function getTrackArtworkUrl(track: Track, size = 512): string {
   ctx.globalAlpha = 1;
 
   const dataUrl = canvas.toDataURL('image/png');
-  artworkCache.set(cacheKey, dataUrl);
+  setBoundedCache(artworkCache, cacheKey, dataUrl);
   return dataUrl;
 }
 
@@ -517,7 +526,7 @@ export function extractPaletteFromDataUrl(
           vibrant;
 
         const palette = buildTokensFromRgbClusters(trackId, dominant, vibrant, secondary);
-        paletteCache.set(trackId, palette);
+        setBoundedCache(paletteCache, trackId, palette);
         resolve(palette);
       } catch {
         resolve(buildFallbackPalette(trackId));
