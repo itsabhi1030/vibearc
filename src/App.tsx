@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { Compass, Home, Library, Search } from 'lucide-react';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { ArcComposerBar } from './components/ArcComposerBar';
+import { ArtistProfileView } from './components/ArtistProfileView';
 import { BrowseViews } from './components/BrowseViews';
 import { PlayerBar } from './components/PlayerBar';
 import { PlayerStage } from './components/PlayerStage';
@@ -26,6 +27,10 @@ import type {
   SteeringChipId,
   Track,
 } from './types/music';
+import {
+  getArtistProfileBySlug,
+  getArtistSlug,
+} from './utils/artists';
 import {
   buildFallbackPalette,
   extractPaletteFromDataUrl,
@@ -91,6 +96,7 @@ export function App() {
   });
 
   const [activeView, setActiveView] = useState<AppView>(initialRoute.view);
+  const [artistSlug, setArtistSlug] = useState<string | null>(initialRoute.artistSlug);
   const [playerUiState, setPlayerUiState] = useState<PlayerUiState>(initialRoute.playerUiState);
   const [sideTab, setSideTab] = useState<SidePanelTab>(initialRoute.sideTab);
   const [mobilePane, setMobilePane] = useState<'stage' | 'panel'>(
@@ -189,9 +195,24 @@ export function App() {
       sideTab,
       query: searchQuery,
       chip: queue.activeChip === 'all' ? null : queue.activeChip,
+      artistSlug: playerUiState === 'PLAYER_BAR_ONLY' ? artistSlug : null,
       panel: settingsOpen ? 'settings' : reaDrawerOpen ? 'rea-lab' : 'none',
     }),
-    [activeView, playerUiState, sideTab, searchQuery, queue.activeChip, settingsOpen, reaDrawerOpen],
+    [
+      activeView,
+      playerUiState,
+      sideTab,
+      searchQuery,
+      queue.activeChip,
+      artistSlug,
+      settingsOpen,
+      reaDrawerOpen,
+    ],
+  );
+
+  const activeArtistProfile = useMemo(
+    () => (artistSlug ? getArtistProfileBySlug(artistSlug, allTracks) : null),
+    [artistSlug, allTracks],
   );
 
   useEffect(() => {
@@ -205,7 +226,10 @@ export function App() {
   // Keep browser hash URL in sync with navigation (skip push on typing/normalization)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    document.title = getRouteDocumentTitle(currentRoute, currentTrack?.title);
+    document.title = getRouteDocumentTitle(
+      currentRoute,
+      currentRoute.artistSlug ? activeArtistProfile?.name : currentTrack?.title,
+    );
     if (applyingHashRef.current) {
       applyingHashRef.current = false;
       return;
@@ -226,7 +250,7 @@ export function App() {
         window.history.pushState(null, '', nextHash);
       }
     }
-  }, [currentRoute, currentTrack?.title]);
+  }, [currentRoute, currentTrack?.title, activeArtistProfile?.name]);
 
   // Handle browser Back / Forward navigation without interrupting Web Audio playback
   const allTracksRef = useRef(allTracks);
@@ -239,6 +263,7 @@ export function App() {
       const { route, normalized } = parseRouteHash(window.location.hash);
       applyingHashRef.current = !normalized;
       setActiveView(route.view);
+      setArtistSlug(route.artistSlug);
       setPlayerUiState(route.playerUiState);
       setSideTab(route.sideTab);
       if (route.playerUiState !== 'PLAYER_BAR_ONLY' && route.sideTab !== 'up-next') {
@@ -489,6 +514,18 @@ export function App() {
     },
     [allTracks, currentTrack.id, prefs.gemini, showToast],
   );
+
+  const handleSelectArtist = useCallback((artistName: string) => {
+    setArtistSlug(getArtistSlug(artistName));
+    setActiveView('home');
+    setPlayerUiState('PLAYER_BAR_ONLY');
+  }, []);
+
+  const handleSelectView = useCallback((view: AppView) => {
+    setArtistSlug(null);
+    setActiveView(view);
+    setPlayerUiState('PLAYER_BAR_ONLY');
+  }, []);
 
   const handlePlayTrack = useCallback(
     (track: Track) => {
@@ -816,14 +853,14 @@ export function App() {
             likedCount={validLikedIds.length}
             localCount={localTracks.length}
             reaDrawerOpen={reaDrawerOpen}
-            onSelectView={(v) => {
-              setActiveView(v);
-              setPlayerUiState('PLAYER_BAR_ONLY');
-            }}
+            onSelectView={handleSelectView}
             onToggleCollapsed={() =>
               setPrefs((p) => ({ ...p, sidebar_collapsed: !p.sidebar_collapsed }))
             }
-            onOpenPlayerPage={() => setPlayerUiState('PLAYER_PAGE_OPEN')}
+            onOpenPlayerPage={() => {
+              setArtistSlug(null);
+              setPlayerUiState('PLAYER_PAGE_OPEN');
+            }}
             onToggleReaDrawer={() => {
               setSettingsOpen(false);
               setReaDrawerOpen((o) => !o);
@@ -843,14 +880,10 @@ export function App() {
               onSearchChange={(q) => {
                 setSearchQuery(q);
                 if (q.trim()) {
-                  setActiveView('search');
-                  setPlayerUiState('PLAYER_BAR_ONLY');
+                  handleSelectView('search');
                 }
               }}
-              onFocusSearch={() => {
-                setActiveView('search');
-                setPlayerUiState('PLAYER_BAR_ONLY');
-              }}
+              onFocusSearch={() => handleSelectView('search')}
               onOpenSettings={() => {
                 setReaDrawerOpen(false);
                 setSettingsOpen(true);
@@ -860,14 +893,11 @@ export function App() {
                 setReaDrawerOpen((o) => !o);
               }}
               onTriggerLocalImport={() => fileInputRef.current?.click()}
-              onSelectView={(v) => {
-                setActiveView(v);
-                setPlayerUiState('PLAYER_BAR_ONLY');
-              }}
+              onSelectView={handleSelectView}
             />
           )}
 
-          {!isFullscreen && (activeView === 'home' || isPlayerExpanded) && (
+          {!isFullscreen && ((activeView === 'home' && !activeArtistProfile) || isPlayerExpanded) && (
             <ArcComposerBar
               activePlan={queue.lastArcPlan}
               isComposing={isComposingArc}
@@ -927,6 +957,7 @@ export function App() {
                         setSideTab('lyrics');
                         setMobilePane('panel');
                       }}
+                      onSelectArtist={handleSelectArtist}
                       onTriggerLrcAttach={() => lrcInputRef.current?.click()}
                     />
                   </div>
@@ -960,11 +991,30 @@ export function App() {
                       onShuffle={() => dispatch({ type: 'SHUFFLE' })}
                       onSelectChip={handleSelectChip}
                       onSeekTo={handleSeekTo}
+                      onSelectArtist={handleSelectArtist}
                       onTriggerLrcAttach={() => lrcInputRef.current?.click()}
                     />
                   </div>
                 </div>
               </>
+            ) : activeArtistProfile ? (
+              <div className="h-full w-full overflow-hidden">
+                <ArtistProfileView
+                  profile={activeArtistProfile}
+                  currentTrackId={currentTrack.id}
+                  isPlaying={isPlaying}
+                  likedIds={validLikedIds}
+                  onBackHome={() => handleSelectView('home')}
+                  onPlayTrack={handlePlayTrack}
+                  onPlayNext={handlePlayNext}
+                  onAddToQueue={handleAddToQueue}
+                  onToggleLike={handleToggleLike}
+                  onSelectTag={(chip) => {
+                    handleSelectChip(chip);
+                    handleSelectView('explore');
+                  }}
+                />
+              </div>
             ) : (
               <div className="h-full w-full overflow-hidden">
                 <BrowseViews
@@ -979,6 +1029,7 @@ export function App() {
                   onPlayNext={handlePlayNext}
                   onAddToQueue={handleAddToQueue}
                   onToggleLike={handleToggleLike}
+                  onSelectArtist={handleSelectArtist}
                   onSelectChip={handleSelectChip}
                   onTriggerLocalImport={() => fileInputRef.current?.click()}
                   onLaunchArcPreset={(prompt) => void handleComposeArc(prompt)}
@@ -1008,8 +1059,7 @@ export function App() {
                     aria-current={active ? 'page' : undefined}
                     onClick={(e) => {
                       e.preventDefault();
-                      setActiveView(id);
-                      setPlayerUiState('PLAYER_BAR_ONLY');
+                      handleSelectView(id);
                     }}
                     className={`flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[10px] ${
                       active ? 'text-white' : 'text-zinc-400'
@@ -1054,11 +1104,13 @@ export function App() {
           showToast('Shuffled upcoming (current track pinned at #1)');
         }}
         onToggleLike={() => handleToggleLike(currentTrack.id)}
-        onTogglePlayerPage={() =>
+        onSelectArtist={handleSelectArtist}
+        onTogglePlayerPage={() => {
+          setArtistSlug(null);
           setPlayerUiState((prev) =>
             prev === 'PLAYER_BAR_ONLY' ? 'PLAYER_PAGE_OPEN' : 'PLAYER_BAR_ONLY',
-          )
-        }
+          );
+        }}
         onToggleFullscreen={() =>
           setPlayerUiState((prev) =>
             prev === 'FULLSCREEN' ? 'PLAYER_PAGE_OPEN' : 'FULLSCREEN',
