@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { STEERING_CHIPS } from '../data/catalog';
 import type { AppView, SteeringChipId, Track } from '../types/music';
+import { getArtistSlug } from '../utils/artists';
 import { getTrackArtworkUrl } from '../utils/artwork';
 import { formatTime } from '../utils/lrcParser';
 import { ARC_PRESETS } from '../utils/vibeArc';
@@ -26,6 +27,7 @@ interface BrowseViewsProps {
   onPlayNext: (track: Track) => void;
   onAddToQueue: (track: Track) => void;
   onToggleLike: (trackId: string) => void;
+  onSelectArtist: (artistName: string) => void;
   onSelectChip: (chip: SteeringChipId) => void;
   onTriggerLocalImport: () => void;
   onLaunchArcPreset: (prompt: string) => void;
@@ -40,6 +42,7 @@ function TrackCard({
   onPlayNext,
   onAddToQueue,
   onToggleLike,
+  onSelectArtist,
 }: {
   track: Track;
   isActive: boolean;
@@ -49,6 +52,7 @@ function TrackCard({
   onPlayNext: () => void;
   onAddToQueue: () => void;
   onToggleLike: () => void;
+  onSelectArtist: () => void;
 }) {
   const art = getTrackArtworkUrl(track, 280);
 
@@ -98,7 +102,16 @@ function TrackCard({
 
       <div className="mt-2.5 min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-white">{track.title}</div>
-        <div className="truncate text-xs text-zinc-400">{track.artist}</div>
+        <a
+          href={`#/artist/${getArtistSlug(track.artist)}`}
+          onClick={(e) => {
+            e.preventDefault();
+            onSelectArtist();
+          }}
+          className="block truncate text-xs text-zinc-400 underline-offset-2 transition hover:text-zinc-100 hover:underline"
+        >
+          {track.artist}
+        </a>
         <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-zinc-400">
           <span className="rounded bg-white/[0.06] px-1.5 py-0.5">{track.genre}</span>
           <span className="font-mono-tech">{track.bpm} BPM</span>
@@ -157,6 +170,7 @@ export function BrowseViews({
   onPlayNext,
   onAddToQueue,
   onToggleLike,
+  onSelectArtist,
   onSelectChip,
   onTriggerLocalImport,
   onLaunchArcPreset,
@@ -307,6 +321,7 @@ export function BrowseViews({
               onPlayNext={() => onPlayNext(track)}
               onAddToQueue={() => onAddToQueue(track)}
               onToggleLike={() => onToggleLike(track.id)}
+              onSelectArtist={() => onSelectArtist(track.artist)}
             />
           ))}
         </div>
