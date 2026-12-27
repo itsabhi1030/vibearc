@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { PlayerUiState, RepeatMode, Track } from '../types/music';
+import { getArtistSlug } from '../utils/artists';
 import { formatTime } from '../utils/lrcParser';
 
 interface PlayerBarProps {
@@ -41,6 +42,7 @@ interface PlayerBarProps {
   onCycleRepeat: () => void;
   onShuffle: () => void;
   onToggleLike: () => void;
+  onSelectArtist: (artistName: string) => void;
   onTogglePlayerPage: () => void;
   onToggleFullscreen: () => void;
 }
@@ -68,6 +70,7 @@ export function PlayerBar({
   onCycleRepeat,
   onShuffle,
   onToggleLike,
+  onSelectArtist,
   onTogglePlayerPage,
   onToggleFullscreen,
 }: PlayerBarProps) {
@@ -168,28 +171,46 @@ export function PlayerBar({
           </span>
         </div>
 
-        {/* Center: Track Metadata */}
+        {/* Center: Track Metadata (title/art button and artist link kept as siblings) */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-3 px-1">
-          <button
-            type="button"
-            onClick={onTogglePlayerPage}
-            className="flex min-w-0 max-w-md items-center gap-3 rounded-xl px-2 py-1 text-left transition hover:bg-white/[0.06]"
-            title={isPageOpen ? 'Collapse to mini-bar view' : 'Expand Now Playing stage'}
-          >
-            <img
-              src={artworkUrl}
-              alt=""
-              className="h-11 w-11 shrink-0 rounded-lg border border-white/15 object-cover shadow"
-            />
+          <div className="flex min-w-0 max-w-md items-center gap-3 rounded-xl px-2 py-1 text-left transition hover:bg-white/[0.06]">
+            <button
+              type="button"
+              onClick={onTogglePlayerPage}
+              className="shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              title={isPageOpen ? 'Collapse to mini-bar view' : 'Expand Now Playing stage'}
+              aria-label={isPageOpen ? 'Collapse to mini-bar view' : 'Expand Now Playing stage'}
+            >
+              <img
+                src={artworkUrl}
+                alt=""
+                className="h-11 w-11 rounded-lg border border-white/15 object-cover shadow"
+              />
+            </button>
             <div className="min-w-0">
-              <div className="truncate text-xs font-semibold text-white md:text-sm">
+              <button
+                type="button"
+                onClick={onTogglePlayerPage}
+                className="block max-w-full truncate text-left text-xs font-semibold text-white hover:underline md:text-sm"
+                title={isPageOpen ? 'Collapse to mini-bar view' : 'Expand Now Playing stage'}
+              >
                 {track.title}
-              </div>
+              </button>
               <div className="truncate text-[11px] text-zinc-400">
-                {track.artist} · {track.album} · {track.year}
+                <a
+                  href={`#/artist/${getArtistSlug(track.artist)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectArtist(track.artist);
+                  }}
+                  className="underline-offset-2 transition hover:text-zinc-100 hover:underline"
+                >
+                  {track.artist}
+                </a>{' '}
+                · {track.album} · {track.year}
               </div>
             </div>
-          </button>
+          </div>
 
           <button
             type="button"
