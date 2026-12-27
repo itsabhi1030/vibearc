@@ -22,6 +22,7 @@ import type {
   SteeringChipId,
   Track,
 } from '../types/music';
+import { getArtistSlug } from '../utils/artists';
 import { getTrackArtworkUrl } from '../utils/artwork';
 import { formatTime } from '../utils/lrcParser';
 import { ArcSparkline } from './ArcSparkline';
@@ -46,6 +47,7 @@ interface QueuePanelProps {
   onShuffle: () => void;
   onSelectChip: (chip: SteeringChipId) => void;
   onSeekTo: (seconds: number) => void;
+  onSelectArtist: (artistName: string) => void;
   onTriggerLrcAttach: () => void;
 }
 
@@ -69,6 +71,7 @@ export function QueuePanel({
   onShuffle,
   onSelectChip,
   onSeekTo,
+  onSelectArtist,
   onTriggerLrcAttach,
 }: QueuePanelProps) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -305,21 +308,26 @@ export function QueuePanel({
                     )}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => onPlayIndex(idx)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <div
-                      className={`truncate text-xs font-semibold ${
+                  <div className="min-w-0 flex-1 text-left">
+                    <button
+                      type="button"
+                      onClick={() => onPlayIndex(idx)}
+                      className={`block max-w-full truncate text-left text-xs font-semibold hover:underline ${
                         isSelected ? 'text-white' : 'text-zinc-200'
                       }`}
                     >
                       {track.title}
-                    </div>
-                    <div className="truncate text-[11px] text-zinc-400">
+                    </button>
+                    <a
+                      href={`#/artist/${getArtistSlug(track.artist)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectArtist(track.artist);
+                      }}
+                      className="block truncate text-[11px] text-zinc-400 underline-offset-2 transition hover:text-zinc-100 hover:underline"
+                    >
                       {track.artist}
-                    </div>
+                    </a>
                     {isSelected ? (
                       <span
                         className="mt-0.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-black"
@@ -340,7 +348,7 @@ export function QueuePanel({
                         </span>
                       )
                     )}
-                  </button>
+                  </div>
 
                   <div className="flex shrink-0 items-center gap-0.5">
                     <span className="font-mono-tech hidden text-[10px] text-zinc-500 lg:inline lg:group-hover:hidden lg:group-focus-within:hidden">
@@ -472,23 +480,33 @@ export function QueuePanel({
                       </span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => onPlayTrackNow(track)}
-                      className="min-w-0 flex-1 text-left"
-                    >
-                      <div className="truncate text-xs font-medium text-zinc-200">
+                    <div className="min-w-0 flex-1 text-left">
+                      <button
+                        type="button"
+                        onClick={() => onPlayTrackNow(track)}
+                        className="block max-w-full truncate text-left text-xs font-medium text-zinc-200 hover:text-white hover:underline"
+                      >
                         {track.title}
-                      </div>
+                      </button>
                       <div className="truncate text-[10px] text-zinc-400">
-                        {track.artist} · {track.bpm} BPM
+                        <a
+                          href={`#/artist/${getArtistSlug(track.artist)}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onSelectArtist(track.artist);
+                          }}
+                          className="underline-offset-2 transition hover:text-zinc-100 hover:underline"
+                        >
+                          {track.artist}
+                        </a>{' '}
+                        · {track.bpm} BPM
                       </div>
                       {item.whyHere && (
                         <div className="mt-0.5 truncate text-[9px] text-zinc-400">
                           {item.whyHere}
                         </div>
                       )}
-                    </button>
+                    </div>
 
                     <div className="flex shrink-0 items-center gap-1 opacity-100 transition lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
                       <button
