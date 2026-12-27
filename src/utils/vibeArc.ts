@@ -181,7 +181,7 @@ export function parsePromptLocal(prompt: string, defaultSlots = 8): ParsedIntent
   // Only match explicit track/song/slot counts — never match "120 bpm" or "2 hours"
   const slotMatch = lower.match(/\b(\d{1,2})\s*(?:tracks?|songs?|slots?)\b/);
   const slotCount = slotMatch
-    ? Math.max(4, Math.min(12, Number(slotMatch[1])))
+    ? Math.max(2, Math.min(12, Number(slotMatch[1])))
     : safeSlots;
 
   const isDark = /\b(dark|moody|midnight|night|brooding|rain|sad|noir)\b/.test(lower);
@@ -491,7 +491,7 @@ export async function buildVibeArcWithOptionalAI(
       };
     }
 
-    const cleaned = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+    const cleaned = rawText.replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
     const parsed: unknown = JSON.parse(cleaned);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return {
