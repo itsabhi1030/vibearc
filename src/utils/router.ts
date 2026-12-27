@@ -13,6 +13,7 @@ export interface AppRoute {
   sideTab: SidePanelTab;
   query: string;
   chip: SteeringChipId | null;
+  artistSlug: string | null;
   panel: OverlayPanel;
 }
 
@@ -39,6 +40,7 @@ export const DEFAULT_HOME_ROUTE: AppRoute = {
   sideTab: 'up-next',
   query: '',
   chip: null,
+  artistSlug: null,
   panel: 'none',
 };
 
@@ -93,6 +95,7 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab: 'up-next',
         query: '',
         chip,
+        artistSlug: null,
         panel,
       },
       normalized: false,
@@ -107,6 +110,7 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab: 'up-next',
         query: '',
         chip: null,
+        artistSlug: null,
         panel,
       },
       normalized: false,
@@ -121,10 +125,30 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab: 'up-next',
         query,
         chip: null,
+        artistSlug: null,
         panel,
       },
       normalized: false,
     };
+  }
+
+  if (path.startsWith('/artist/')) {
+    const rawSlug = path.slice('/artist/'.length).replace(/[^a-z0-9-]/g, '');
+    if (rawSlug) {
+      return {
+        route: {
+          view: 'home',
+          playerUiState: 'PLAYER_BAR_ONLY',
+          sideTab: 'up-next',
+          query: '',
+          chip: null,
+          artistSlug: rawSlug,
+          panel,
+        },
+        normalized: false,
+      };
+    }
+    return { route: { ...DEFAULT_HOME_ROUTE, panel }, normalized: true };
   }
 
   if (path === '/now-playing' || path === '/now-playing/queue') {
@@ -135,6 +159,7 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab: 'up-next',
         query: '',
         chip: null,
+        artistSlug: null,
         panel,
       },
       normalized: path === '/now-playing/queue',
@@ -149,6 +174,7 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab: 'lyrics',
         query: '',
         chip: null,
+        artistSlug: null,
         panel,
       },
       normalized: false,
@@ -163,6 +189,7 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab: 'arc',
         query: '',
         chip: null,
+        artistSlug: null,
         panel,
       },
       normalized: false,
@@ -177,6 +204,7 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab: 'details',
         query: '',
         chip: null,
+        artistSlug: null,
         panel,
       },
       normalized: false,
@@ -196,6 +224,7 @@ export function parseRouteHash(rawHash: string): { route: AppRoute; normalized: 
         sideTab,
         query: '',
         chip: null,
+        artistSlug: null,
         panel,
       },
       normalized: false,
@@ -219,6 +248,8 @@ export function formatRouteHash(route: AppRoute): string {
     else if (route.sideTab === 'arc') path = '/now-playing/arc';
     else if (route.sideTab === 'details') path = '/now-playing/details';
     else path = '/now-playing';
+  } else if (route.artistSlug) {
+    path = `/artist/${route.artistSlug}`;
   } else if (route.view === 'explore') {
     path = '/explore';
     if (route.chip && route.chip !== 'all') params.set('chip', route.chip);
@@ -252,6 +283,9 @@ export function getRouteDocumentTitle(route: AppRoute, trackTitle?: string): str
               ? 'Fullscreen'
               : 'Now Playing';
     return trackTitle ? `${trackTitle} · ${suffix} — VibeArc` : `${suffix} — VibeArc`;
+  }
+  if (route.artistSlug) {
+    return trackTitle ? `${trackTitle} · Artist — VibeArc` : 'Artist — VibeArc';
   }
   if (route.view === 'explore') return 'Explore — VibeArc';
   if (route.view === 'library') return 'Library — VibeArc';
