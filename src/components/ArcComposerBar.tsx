@@ -6,6 +6,7 @@ import {
   Loader2,
   Sparkles,
   Wand2,
+  X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ArcPlan } from '../types/music';
@@ -31,7 +32,7 @@ export function ArcComposerBar({
   onCompose,
   onSelectTrack,
 }: ArcComposerBarProps) {
-  const [prompt, setPrompt] = useState(ARC_PRESETS[0].prompt);
+  const [prompt, setPrompt] = useState('');
   const [showSparkline, setShowSparkline] = useState(true);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -75,15 +76,27 @@ export function ArcComposerBar({
           >
             <Wand2 className="h-4 w-4" />
           </div>
-          <input
-            type="text"
-            value={prompt}
-            maxLength={400}
-            onChange={(e) => setPrompt(e.target.value)}
-            placeholder='Describe your session arc (e.g., "start chill, build energy for coding")...'
-            aria-label="Vibe-Arc prompt"
-            className="h-9 flex-1 rounded-xl border border-white/[0.08] bg-black/35 px-3 text-xs text-white placeholder:text-zinc-500 transition focus:border-white/25 focus:outline-none sm:h-10 sm:px-3.5 sm:text-sm"
-          />
+          <div className="relative flex flex-1 items-center">
+            <input
+              type="text"
+              value={prompt}
+              maxLength={400}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder='Describe your own arc (e.g., "chill focus build, no vocals first")...'
+              aria-label="Vibe-Arc prompt"
+              className="h-9 w-full rounded-xl border border-white/[0.08] bg-black/35 pl-3 pr-9 text-xs text-white placeholder:text-zinc-500 transition focus:border-white/25 focus:outline-none sm:h-10 sm:pl-3.5 sm:text-sm"
+            />
+            {prompt && (
+              <button
+                type="button"
+                onClick={() => setPrompt('')}
+                aria-label="Clear arc prompt"
+                className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
           <button
             type="submit"
             disabled={isComposing || !prompt.trim()}
@@ -173,24 +186,25 @@ export function ArcComposerBar({
               : undefined
           }
         >
-          {ARC_PRESETS.map((preset) => (
-            <button
-              key={preset.shortLabel}
-              type="button"
-              title={preset.prompt}
-              onClick={() => {
-                setPrompt(preset.prompt);
-                onCompose(preset.prompt);
-              }}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                prompt.trim() === preset.prompt
-                  ? 'border-white/25 bg-white/[0.12] text-white'
-                  : 'border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:border-white/20 hover:bg-white/[0.09] hover:text-white'
-              }`}
-            >
-              {preset.shortLabel}
-            </button>
-          ))}
+          {ARC_PRESETS.map((preset) => {
+            const active = activePlan?.prompt === preset.prompt;
+            return (
+              <button
+                key={preset.shortLabel}
+                type="button"
+                title={preset.prompt}
+                aria-pressed={active}
+                onClick={() => onCompose(preset.prompt)}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                  active
+                    ? 'border-white/25 bg-white/[0.14] text-white'
+                    : 'border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:border-white/20 hover:bg-white/[0.09] hover:text-white'
+                }`}
+              >
+                {preset.shortLabel}
+              </button>
+            );
+          })}
         </div>
 
         {canScrollRight && (
