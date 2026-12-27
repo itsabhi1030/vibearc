@@ -386,7 +386,8 @@ export function queueReducer(state: QueueState, action: QueueAction): QueueState
     }
 
     case 'SHIFT_AUTOPLAY_ITEMS': {
-      const count = Math.max(1, action.count ?? 1);
+      const rawCount = action.count ?? 1;
+      const count = Number.isFinite(rawCount) ? Math.max(1, Math.floor(rawCount)) : 1;
       if (state.automixItems.length === 0) return state;
       const existingIds = new Set(state.items.map((i) => i.trackId));
       const promoted = state.automixItems
@@ -422,6 +423,8 @@ export function queueReducer(state: QueueState, action: QueueAction): QueueState
     case 'MOVE_ITEM': {
       const { fromIndex, toIndex } = action;
       if (
+        !Number.isInteger(fromIndex) ||
+        !Number.isInteger(toIndex) ||
         fromIndex === toIndex ||
         fromIndex < 0 ||
         toIndex < 0 ||
@@ -448,7 +451,12 @@ export function queueReducer(state: QueueState, action: QueueAction): QueueState
     }
 
     case 'REMOVE_ITEM': {
-      if (state.items.length <= 1 || action.index < 0 || action.index >= state.items.length) {
+      if (
+        state.items.length <= 1 ||
+        !Number.isInteger(action.index) ||
+        action.index < 0 ||
+        action.index >= state.items.length
+      ) {
         return state;
       }
       const removed = state.items[action.index];
@@ -512,8 +520,8 @@ export function queueReducer(state: QueueState, action: QueueAction): QueueState
     }
 
     case 'SET_INDEX': {
-      if (state.items.length === 0) return state;
-      const clamped = Math.max(0, Math.min(state.items.length - 1, action.index));
+      if (state.items.length === 0 || !Number.isFinite(action.index)) return state;
+      const clamped = Math.max(0, Math.min(state.items.length - 1, Math.floor(action.index)));
       const track = action.catalogMap[state.items[clamped]?.trackId ?? ''];
       return {
         ...state,
