@@ -41,7 +41,13 @@ export function loadPrefs(): PersistedPrefs {
     const validRepeat: RepeatMode =
       obj.repeat === 'ALL' || obj.repeat === 'ONE' ? obj.repeat : 'NONE';
     const liked = Array.isArray(obj.liked_track_ids)
-      ? [...new Set(obj.liked_track_ids.filter((x): x is string => typeof x === 'string' && x.length > 0))]
+      ? [
+          ...new Set(
+            obj.liked_track_ids.filter(
+              (x): x is string => typeof x === 'string' && x.length > 0,
+            ),
+          ),
+        ].slice(0, 500)
       : DEFAULT_PREFS.liked_track_ids;
     const rawGemini =
       obj.gemini && typeof obj.gemini === 'object' && !Array.isArray(obj.gemini)
