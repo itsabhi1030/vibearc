@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0",
+  "captured_at_utc": "2026-12-27T13:34:40Z",
+  "target": {
+    "origin": "https://music.youtube.com",
+    "url_pattern": "https://music.youtube.com/watch?v=<videoId>&list=<listId>",
+    "browser": "Chrome/160.0.8195.44",
+    "client_id": "WEB_REMIX",
+    "player_name": "UNIPLAYER",
+    "signed_in": false,
+    "viewport_mode": "desktop",
+    "har_capture_provided": false
+  },
+  "sanitization": {
+    "excluded": [
+      "cookies",
+      "auth_tokens",
+      "raw_headers",
+      "storage_values",
+      "drm_and_media_stream_urls",
+      "session_tracking_ids (cpn, plid, ei, qclc, fexp)",
+      "proprietary_script_source_dumps",
+      "personal_account_data"
+    ]
+  },
+  "rea_evidence_ids": {
+    "list_browser_targets": "ev_1118ebc22805fce33a1f8edf22f7b89f66deea6ed1a8a4e3009fee21d7c188d6",
+    "capture_web_screenshot": "ev_ace2ff5041549dc8d5de6339cffc65c5e84df464978a85c676452f5e2a815b16",
+    "inspect_web_page_parent": "ev_f474d49f7d81776cb8c47334efc25cf304b8e3bca958dc984f73076aca517bfe",
+    "inspect_web_page_summary": "ev_6b08eab031b5c4829070d24223f31a54a7df75461cb9bafc887a38b90ecddd6e",
+    "inspect_web_page_resources": "ev_a737c5396bc0f4d641c443497812ec7d75f3d1ba4db04ef23f193dc173703d78",
+    "inspect_web_page_network": "ev_42cd9cc9a8a27eb06151d6a51166046e10ebe38e95be430f4e3a9366d157b2c6",
+    "observe_web_session": "ev_4677019419bc9ef5b72da62263f218e1faa58e18030513ffaddebc81ae332b00",
+    "inspect_web_event_listeners": {
+      "ytmusic-player-bar": "ev_7208140c6b5315e81bef871141bba9684817ac35517d906b41de9acd09398b7d",
+      "ytmusic-player-page": "ev_fdbb92ce78479b1ac1abeb60066912730ec32051f41393b81bdd442229121f67",
+      "ytmusic-player-queue": "ev_c145c0de4ebfd0b2851d51fcecc164efaf43be1ee71edecfdc4e1fba50c2827d",
+      "ytmusic-player-queue-item": "ev_9d5069d5b617b1783e22c80013bac388d2a6ea6364f719c98c0652637e119052",
+      "tp-yt-paper-tab": "ev_05e861621a9bb7dcc67c0fe8c6ba47e30bfdcd90e486af64ed0dc37106a4ddef"
+    }
+  },
+  "page_inventory": {
+    "dom_nodes": 22172,
+    "accessibility_nodes": 2768,
+    "scripts_same_origin": 26,
+    "scripts_excluded_disallowed_origin": 5,
+    "scripts_excluded_unattributed_origin": 169,
+    "resources_same_origin": 12,
+    "resources_excluded_disallowed_origin": 37,
+    "storage_usage_bytes": 13026546,
+    "stack_libraries": [
+      "webcomponents-sd.js (Polymer v2 Web Components / ShadyDOM)",
+      "custom-elements-es5-adapter.js",
+      "web-animations-next-lite.min.js",
+      "lottie-light.js",
+      "scheduler.js",
+      "ytmusicweb bundle (~5.19 MB JS, ~1.49 MB CSS)",
+      "player_es6 base.js (~2.83 MB), remote.js (~121 KB), offline.js (~108 KB), www-player.css (~579 KB)"
+    ]
+  },
+  "direct_event_listeners": {
+    "ytmusic-player-bar": [
+      {"type": "yt-service-request-completed", "use_capture": false, "passive": false, "once": false},
+      {"type": "contextmenu", "use_capture": false, "passive": false, "once": false},
+      {"type": "yt-popup-closed", "use_capture": false, "passive": false, "once": false},
+      {"type": "click", "use_capture": false, "passive": false, "once": false},
+      {"type": "mouseleave", "use_capture": false, "passive": false, "once": false}
+    ],
+    "ytmusic-player-page": [
+      {"type": "yt-get-context-provider", "use_capture": false, "passive": false, "once": false},
+      {"type": "transitionend", "use_capture": false, "passive": false, "once": false},
+      {"type": "animationend", "use_capture": false, "passive": false, "once": false}
+    ],
+    "ytmusic-player-queue": [
+      {"type": "yt-rendererstamper-finished", "use_capture": false, "passive": false, "once": false},
+      {"type": "ytmusic-reorderable-list-drop", "use_capture": false, "passive": false, "once": false}
+    ],
+    "ytmusic-player-queue-item": [
+      {"type": "focus", "use_capture": true, "passive": false, "once": false},
+      {"type": "blur", "use_capture": true, "passive": false, "once": false},
+      {"type": "yt-service-request-completed", "use_capture": false, "passive": false, "once": false},
+      {"type": "contextmenu", "use_capture": false, "passive": false, "once": false},
+      {"type": "yt-popup-closed", "use_capture": false, "passive": false, "once": false},
+      {"type": "mousedown", "use_capture": false, "passive": false, "once": false},
+      {"type": "touchstart", "use_capture": false, "passive": false, "once": false}
+    ],
+    "tp-yt-paper-tab": [
+      {"type": "focus", "use_capture": true, "passive": false, "once": false},
+      {"type": "blur", "use_capture": true, "passive": false, "once": false},
+      {"type": "mousedown", "use_capture": false, "passive": false, "once": false},
+      {"type": "touchstart", "use_capture": false, "passive": false, "once": false},
+      {"type": "touchend", "use_capture": false, "passive": false, "once": false},
+      {"type": "down", "use_capture": false, "passive": false, "once": false, "count": 2},
+      {"type": "mouseup", "use_capture": false, "passive": false, "once": false},
+      {"type": "click", "use_capture": false, "passive": false, "once": false},
+      {"type": "tap", "use_capture": false, "passive": false, "once": false, "count": 2},
+      {"type": "keydown", "use_capture": false, "passive": false, "once": false},
+      {"type": "keyup", "use_capture": false, "passive": false, "once": false}
+    ]
+  },
+  "feature_1_queue_and_steering_chips": {
+    "live_dom_counts": {
+      "primary_queue_items": 20,
+      "selected_items": 1,
+      "steering_chips_in_queue": 13,
+      "automix_queue_items": 50,
+      "total_queue_items": 70,
+      "separate_browse_feed_chips": 11
+    },
+    "observed_steering_chip_labels": [
+      "All",
+      "Popular",
+      "Discover",
+      "Deep cuts",
+      "Romance",
+      "Party",
+      "Chill",
+      "Hindi",
+      "Indian other languages",
+      "Tamil",
+      "Indian indie",
+      "Desi hip-hop",
+      "Indian film music"
+    ],
+    "state_slices": [
+      "queue.items",
+      "queue.automixItems",
+      "queue.autoplay",
+      "queue.hasShownAutoplay",
+      "queue.hasUserChangedDefaultAutoplayMode",
+      "queue.header",
+      "queue.impressedVideoIds",
+      "queue.isFetchingChipSteer",
+      "queue.isGenerating",
+      "queue.isInfinite",
+      "queue.isRaarEnabled",
+      "queue.isRaarSkip",
+      "queue.nextQueueItemId",
+      "queue.playbackContentMode",
+      "queue.queueContextParams",
+      "queue.repeatMode",
+      "queue.responsiveSignals.videoInteraction",
+      "queue.selectedItemIndex",
+      "queue.shuffleEndpoints",
+      "queue.steeringChips"
+    ],
+    "redux_actions": [
+      "ADD_ITEMS",
+      "ADD_AUTOMIX_ITEMS",
+      "REMOVE_AUTOMIX_ITEM",
+      "REPLACE_AUTOMIX_ITEMS",
+      "SHIFT_AUTOPLAY_ITEMS",
+      "MOVE_ITEM",
+      "REMOVE_ITEM",
+      "RESET_ITEMS",
+      "RESET_SHUFFLE_ITEMS",
+      "SET_INDEX",
+      "SHUFFLE",
+      "UPDATE_CURRENT_ITEM_METADATA",
+      "UPDATE_ITEMS",
+      "REFRESH_ITEMS",
+      "CLEAR",
+      "ADD_STEERING_CHIPS",
+      "CLEAR_STEERING_CHIPS",
+      "SET_SELECTED_CHIP_INDEX",
+      "SET_IS_FETCHING_CHIP_STEER",
+      "SET_AUTOPLAY_ENABLED",
+      "SET_QUEUE_CONTEXT_PARAMS",
+      "ADD_RESPONSIVE_SIGNALS"
+    ],
+    "insert_positions": ["INSERT_AFTER_CURRENT_VIDEO", "INSERT_AT_END"],
+    "queue_update_sections": [
+      "QUEUE_UPDATE_SECTION_AUTOPLAY",
+      "QUEUE_UPDATE_SECTION_QUEUE",
+      "QUEUE_UPDATE_SYNC_MODE_OVERWRITE_LOCAL"
+    ],
+    "api_endpoints_observed_in_bundle": [
+      "/youtubei/v1/next",
+      "/youtubei/v1/music/get_queue",
+      "/youtubei/v1/browse",
+      "/youtubei/v1/guide",
+      "/youtubei/v1/streaming_panel"
+    ],
+    "sanitized_shapes": {
+      "queueAddEndpoint": {
+        "queueTarget": {
+          "videoId_or_playlistId": "string",
+          "onEmptyQueue": {"watchEndpoint": {"videoId_or_playlistId": "string"}}
+        },
+        "queueInsertPosition": "INSERT_AFTER_CURRENT_VIDEO | INSERT_AT_END",
+        "commands": [{"addToToastAction": {"item": {"notificationTextRenderer": {"successResponseText": "object"}}}}]
+      },
+      "get_queue_request": {
+        "playlistId": "string?",
+        "videoIds": ["string"],
+        "params": "string?",
+        "queueContextParams": "string?",
+        "queueInsertPosition": "string?"
+      },
+      "steering_chips_source_path": "contents.singleColumnMusicWatchNextResultsRenderer.tabbedRenderer.watchNextTabbedResultsRenderer.tabs[0].tabRenderer.content.musicQueueRenderer.subHeaderChipCloud.chipCloudRenderer.chips[].chipCloudChipRenderer"
+    }
+  },
+  "feature_2_ambient_styling_and_persistent_shell": {
+    "player_ui_states": [
+      "INACTIVE",
+      "PLAYER_BAR_ONLY",
+      "MINIPLAYER",
+      "MINIPLAYER_IN_PLAYER_PAGE",
+      "PLAYER_PAGE_OPEN",
+      "FULLSCREEN",
+      "HIDDEN"
+    ],
+    "player_page_ui_states": ["FULL_PLAYER_VIEW"],
+    "desktop_ambient_background_observed": false,
+    "ambient_gate": "Template .background-image + .background-gradient inside ytmusic-player-page is gated behind isMwebModernizationEnabled and hidden in videoMode",
+    "client_canvas_color_extraction_hits": {
+      "getImageData": 0,
+      "createLinearGradient": 0,
+      "createRadialGradient": 0
+    },
+    "server_palette_schema_keys": [
+      "colorPalettes.darkThemePalette",
+      "colorPalettes.lightThemePalette",
+      "directionalLightStopPrimary",
+      "thirdGradientColor",
+      "gradientColorConfig[].{darkThemeColor, lightThemeColor, startLocation}",
+      "textPrimary",
+      "additiveBackground",
+      "vibrantColorPalette.iconInactiveColor",
+      "darkColorPalette.iconInactiveColor",
+      "sampledThumbnailColor.{red, green, blue}",
+      "basicColorData.backgroundColor"
+    ],
+    "persisted_ui_preferences_map": {
+      "SET_VOLUME": "volume",
+      "SET_PLAYBACK_RATE": "playback_rate",
+      "HAS_USER_CHANGED_DEFAULT_AUTOPLAY_MODE": "has_user_changed_default_autoplay_mode",
+      "SET_AUTOPLAY_ENABLED": "autoplay",
+      "SET_REPEAT": "repeat",
+      "SET_GUIDE_COLLAPSED_STATE": "guide_collapsed"
+    },
+    "relevant_css_custom_properties": [
+      "--ytmusic-nav-bar-height",
+      "--ytmusic-player-bar-height",
+      "--ytmusic-player-bar-fullscreen-progress-bar-inset",
+      "--ytmusic-player-page-inner-height",
+      "--ytmusic-player-queue-item-thumbnail-size",
+      "--ytmusic-background-overlay-background",
+      "--ytmusic-brand-background-solid",
+      "--ytmusic-sticky-element-shadow-color",
+      "--ytmusic-play-button-background-color",
+      "--ytmusic-play-button-active-background-color",
+      "--ytmusic-play-button-active-scale-factor"
+    ],
+    "spa_navigation_events": ["yt-navigate", "yt-navigate-start", "transitionend", "animationend"]
+  },
+  "feature_3_lyrics_and_click_to_seek": {
+    "tabs_observed": ["UP NEXT", "LYRICS", "COMMENTS", "RELATED"],
+    "active_tab_during_capture": "UP NEXT",
+    "desktop_bundle_synced_lyric_identifiers": {
+      "timedLyricsData": 0,
+      "timedLyricsModel": 0,
+      "cueRange": 0,
+      "startTimeMilliseconds": 0,
+      "endTimeMilliseconds": 0,
+      "syncType": 0,
+      "karaoke_or_syllable": 0,
+      "activeLyric": 0
+    },
+    "desktop_bundle_lyric_identifiers_found": [
+      "MUSIC_PAGE_TYPE_TRACK_LYRICS",
+      "MUSIC_WEB_ENABLE_CPN_IN_LYRIC_IMPRESSION",
+      "computeIsTrackLyricsPage",
+      "isTrackLyricsPage",
+      "logLyricEventCommand",
+      "lyricImpressionEvent",
+      "serializedLyricInfo"
+    ],
+    "lyrics_renderer_component": "ytmusic-description-shelf-renderer (musicDescriptionShelfRenderer)",
+    "timestamp_seek_mechanics_observed": {
+      "description_timestamp_regex": "^\\d{1,2}:\\d{2}(:\\d{2})?$",
+      "accessibility_label_update": "updateTimestampAriaLabels() sets aria-label from parsed duration",
+      "data_time_handler": "click and Enter/Space on [data-time] elements invoke seekTo(seconds, true)",
+      "progress_bar_handlers": ["onUserSeek (change)", "onProgressBarImmediateValueChange (immediate-value-change)"]
+    }
+  },
+  "signed_out_and_capture_gaps": [
+    "No .har file was provided; live API request/response payloads were not captured.",
+    "Only the UP NEXT tab content was mounted during capture; clicking LYRICS, COMMENTS, and RELATED was not performed because inspection was strictly passive.",
+    "Personal playlists/library history, Save queue to playlist action, and personalized mood mixes require sign-in (Sign in CTA shown in sidebar and header).",
+    "Radio steering chips (13 total) WERE present in signed-out mode, just scrolled below the fold between the 20 primary queue items and 50 automix items.",
+    "Desktop web bundle did not contain timed/synced-lyrics models; timed lyrics appear to be absent on this desktop web build or potentially gated outside the loaded bundle.",
+    "Ambient blurred-artwork backdrop was not active on desktop web (gated behind isMwebModernizationEnabled in ytmusic-player-page)."
+  ]
+}
