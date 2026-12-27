@@ -62,6 +62,7 @@ export class VibeArcAudioEngine {
   private nextStepTime = 0;
   private stepIndex = 0;
   private endedFired = false;
+  private endedTimer: number | null = null;
 
   private onEndedCallback: (() => void) | null = null;
   private onDurationCallback: ((duration: number) => void) | null = null;
@@ -185,7 +186,9 @@ export class VibeArcAudioEngine {
   loadTrack(track: Track, autoPlay: boolean): void {
     this.playGeneration += 1;
     const prevWasLocal = Boolean(this.activeTrack?.isLocal);
+    this.clearEndedTimer();
     this.stopScheduler();
+    this.fadeOutMasterGain();
     this.isPlaying = false;
 
     if (prevWasLocal && this.localAudio) {
@@ -286,6 +289,7 @@ export class VibeArcAudioEngine {
 
   pause(): void {
     this.playGeneration += 1;
+    this.clearEndedTimer();
     if (!this.activeTrack) return;
     if (this.activeTrack.isLocal && this.localAudio) {
       this.localAudio.pause();
@@ -297,6 +301,7 @@ export class VibeArcAudioEngine {
     }
     this.isPlaying = false;
     this.stopScheduler();
+    this.fadeOutMasterGain();
   }
 
   seekTo(seconds: number): void {
@@ -304,6 +309,7 @@ export class VibeArcAudioEngine {
     const dur = this.getDuration();
     const clamped = Math.max(0, Math.min(dur > 0 ? dur : seconds, seconds));
     this.endedFired = false;
+    this.clearEndedTimer();
 
     if (this.activeTrack.isLocal && this.localAudio) {
       try {
@@ -318,8 +324,8 @@ export class VibeArcAudioEngine {
     if (this.ctx) {
       this.synthStartedCtxTime = this.ctx.currentTime;
       if (this.activeTrack.synth) {
-        const sixteenthSec = 60 / (this.activeTrack.synth.bpm * this.playbackRate) / 4;
-        this.stepIndex = Math.floor((clamped / Math.max(0.01, this.playbackRate)) / sixteenthSec);
+        const baseSixteenth = 60 / this.activeTrack.synth.bpm / 4;
+        this.stepIndex = Math.floor(clamped / baseSixteenth);
         this.nextStepTime = this.ctx.currentTime + 0.02;
       }
     }
@@ -366,11 +372,18 @@ export class VibeArcAudioEngine {
     const dur = this.activeTrack.duration;
     if (dur > 0 && total >= dur) {
       if (!this.endedFired) {
+        const endGen = this.playGeneration;
         this.endedFired = true;
         this.isPlaying = false;
         this.synthOffsetSec = dur;
         this.stopScheduler();
-        window.setTimeout(() => this.onEndedCallback?.(), 0);
+        this.clearEndedTimer();
+        this.endedTimer = window.setTimeout(() => {
+          this.endedTimer = null;
+          if (this.playGeneration === endGen) {
+            this.onEndedCallback?.();
+          }
+        }, 0);
       }
       return dur;
     }
@@ -408,6 +421,19 @@ export class VibeArcAudioEngine {
     if (!this.masterGain || !this.ctx) return;
     const curved = this.muted ? 0 : Math.pow(this.volume, 1.4) * 0.62;
     this.masterGain.gain.setTargetAtTime(curved, this.ctx.currentTime, 0.04);
+  }
+
+  private fadeOutMasterGain(): void {
+    if (!this.masterGain || !this.ctx) return;
+    this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.025);
+  }
+
+  private clearEndedTimer(): void {
+    if (this.endedTimer !== null) {
+      window.clearTimeout(this.endedTimer);
+      this.endedTimer = null;
+    }
   }
 
   private startScheduler(): void {
@@ -664,11 +690,14 @@ export class VibeArcAudioEngine {
   dispose(): void {
     this.playGeneration += 1;
     this.isPlaying = false;
+    this.clearEndedTimer();
     this.stopScheduler();
     if (this.localAudio) {
       this.localAudio.pause();
       this.localAudio.removeAttribute('src');
       this.localAudio.load();
+      // Reset element ref too: createMediaElementSource() may only run once per element
+      this.localAudio = null;
     }
     this.localSourceNode = null;
     if (this.ctx) {
